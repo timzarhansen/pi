@@ -56,8 +56,11 @@ export function getTextOutput(
 ): string {
 	if (!result) return "";
 
-	const textBlocks = result.content.filter((c) => c.type === "text");
-	const imageBlocks = result.content.filter((c) => c.type === "image");
+	// Untyped tools (JS extensions) can return results without content; normalize here too,
+	// like createToolResultMessage, so a content-less result renders empty instead of crashing.
+	const content = result.content ?? [];
+	const textBlocks = content.filter((c) => c.type === "text");
+	const imageBlocks = content.filter((c) => c.type === "image");
 
 	let output = textBlocks.map((c) => sanitizeBinaryOutput(stripAnsi(c.text || "")).replace(/\r/g, "")).join("\n");
 
